@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Özür Oyunu 💜</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{
+margin:0;
+overflow:hidden;
+background:linear-gradient(135deg,#f3e5f5,#f8bbd0);
+}
+
+.screen{
+display:none;
+position:absolute;
+top:0;left:0;
+width:100%;
+height:100%;
+padding:30px;
+text-align:center;
+color:#7b1fa2;
+}
+.active{display:block}
+
+button{
+padding:14px 30px;
+border-radius:30px;
+border:none;
+font-size:18px;
+cursor:pointer;
+background:#ce93d8;
+color:#4a148c;
+margin:10px;
+transition:.3s;
+}
+button:hover{transform:scale(1.05);background:#ba68c8;color:white}
+
+.heart-bg{
+position:absolute;
+color:#ce93d8;
+font-size:14px;
+animation:float 8s linear infinite;
+opacity:.6;
+}
+@keyframes float{
+from{transform:translateY(110vh)}
+to{transform:translateY(-10vh)}
+}
+
+#gameArea{
+width:100%;
+height:60vh;
+background:rgba(255,255,255,.7);
+border-radius:20px;
+margin-top:20px;
+position:relative;
+overflow:hidden;
+}
+
+.penguin{
+position:absolute;
+bottom:10px;
+left:50%;
+transform:translateX(-50%);
+font-size:48px;
+transition:left .1s;
+}
+
+.heart{
+position:absolute;
+top:-30px;
+font-size:26px;
+cursor:pointer;
+color:#b388ff; /* LİLA */
+}
+
+.bar{
+position:fixed;
+right:20px;
+bottom:20px;
+width:200px;
+height:20px;
+border:2px solid #7b1fa2;
+border-radius:10px;
+overflow:hidden;
+background:white;
+}
+.fill{
+height:100%;
+width:0%;
+background:#b388ff;
+}
+</style>
+</head>
+
+<body>
+
+<!-- AÇILIŞ -->
+<div id="s1" class="screen active">
+<h1>💜</h1>
+<h2>Hazırsan başlıyorum</h2>
+<button onclick="go('game1')">Hazırım</button>
+</div>
+
+<!-- OYUN 1 -->
+<div id="game1" class="screen">
+<h2>Lila Kalpleri Topla 💜</h2>
+<p>15 kalp topla</p>
+
+<div id="gameArea">
+<div id="penguin" class="penguin">🐧</div>
+</div>
+
+<div class="bar"><div class="fill" id="fill"></div></div>
+</div>
+
+<script>
+/* EKRAN GEÇİŞ */
+function go(id){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+/* ARKA PLAN KALPLER */
+setInterval(()=>{
+let h=document.createElement("div");
+h.className="heart-bg";
+h.innerHTML="💜";
+h.style.left=Math.random()*100+"vw";
+h.style.animationDuration=6+Math.random()*4+"s";
+document.body.appendChild(h);
+setTimeout(()=>h.remove(),10000);
+},350);
+
+/* OYUN 1 MANTIK */
+const area=document.getElementById("gameArea");
+const penguin=document.getElementById("penguin");
+const fill=document.getElementById("fill");
+
+let penguinX=50;
+let collected=0;
+
+/* KLAVYE HAREKET */
+document.addEventListener("keydown",e=>{
+if(e.key==="ArrowLeft") penguinX-=4;
+if(e.key==="ArrowRight") penguinX+=4;
+penguinX=Math.max(0,Math.min(90,penguinX));
+penguin.style.left=penguinX+"%";
+});
+
+/* MOBİL DOKUNMA */
+area.addEventListener("touchmove",e=>{
+let x=e.touches[0].clientX / window.innerWidth * 100;
+penguinX=x;
+penguin.style.left=penguinX+"%";
+});
+
+/* KALP DÜŞÜRME */
+let spawn=setInterval(()=>{
+let heart=document.createElement("div");
+heart.className="heart";
+heart.innerHTML="💜";
+heart.style.left=Math.random()*90+"%";
+area.appendChild(heart);
+
+let y=0;
+let fall=setInterval(()=>{
+y+=4;
+heart.style.top=y+"px";
+
+/* ÇARPIŞMA */
+let hRect=heart.getBoundingClientRect();
+let pRect=penguin.getBoundingClientRect();
+if(
+hRect.bottom>pRect.top &&
+hRect.left<pRect.right &&
+hRect.right>pRect.left
+){
+collected++;
+fill.style.width=(collected/15*100)+"%";
+heart.remove();
+clearInterval(fall);
+if(collected>=15){
+clearInterval(spawn);
+setTimeout(()=>{
+alert("Aferim 💜 Oyunu kazandın!");
+},300);
+}
+}
+
+if(y>area.offsetHeight){
+heart.remove();
+clearInterval(fall);
+}
+},30);
+},700);
+</script>
+
+</body>
+</html>
